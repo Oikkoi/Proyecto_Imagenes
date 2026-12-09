@@ -22,7 +22,8 @@ def costos_uniones(salida, entrada, d):
     N = len(B_s)
     costos = np.empty((N, N), dtype=np.float32)
 
-    mitad = (d + 1) / 2
+    factor = 0.5
+    mitad = (factor * (d + 1)) / 2
     color_s = B_s + mitad * G_s
     color_e = B_e - mitad * G_e
 

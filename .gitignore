@@ -6,3 +6,11 @@ Proyecto_Semestral_IEE2714_2026.pdf
 prueba_eficiencia.py
 __pycache__
 P_hat.npy
+benchmark.py
+*.png
+*.jpg
+!figuras_informe/
+!test.jpg
+!test_images/
+__pycache__/
+.venv/

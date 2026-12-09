@@ -2,6 +2,7 @@ import time
 import numpy as np
 from estimador_d import estimar_d, extraer_parches
 from compatibilidad import calcular_costos
+from interpolacion import interpolar_huecos
 
 
 
@@ -361,39 +362,8 @@ class Resolvedor:
             self.P_hat = grilla + 1
             self.final_img = self.reconstruir_imagen(grilla)
             self.tiempos["total"] = time.perf_counter() - t_total
-        self.interpolar()
         return self.final_img, self.P_hat, self.d
 
-    def interpolar(self) -> np.ndarray:
-        H, W = self.final_img.shape[:2]
-        s_h, s_w = H // self.r, W // self.c
-        p_h, p_w = s_h - self.d, s_w - self.d
-        q = self.d // 2
-        posterior = self.d - q
-        out = self.final_img.astype(np.float32).copy()
-
-        if q > 0:
-            out[:q, :, :] = out[q : q + 1, :, :]
-            out[:, :q, :] = out[:, q : q + 1, :]
-        if posterior > 0:
-            out[H - posterior :, :, :] = out[H - posterior - 1 : H - posterior, :, :]
-            out[:, W - posterior :, :] = out[:, W - posterior - 1 : W - posterior, :]
-
-        pesos = np.arange(1, self.d + 1, dtype=np.float32) / (self.d + 1.0)
-
-        pesos_h = pesos[None, :, None]
-        for c in range(self.c - 1):
-            col_izq = c * s_w + q + p_w - 1
-            col_der = (c + 1) * s_w + q
-            izq = out[:, col_izq : col_izq + 1, :]
-            der = out[:, col_der : col_der + 1, :]
-            out[:, col_izq + 1 : col_der, :] = (1.0 - pesos_h) * izq + pesos_h * der
-
-        pesos_v = pesos[:, None, None]
-        for r in range(self.r - 1):
-            fila_arr = r * s_h + q + p_h - 1
-            fila_abj = (r + 1) * s_h + q
-            arr = out[fila_arr : fila_arr + 1, :, :]
-            abj = out[fila_abj : fila_abj + 1, :, :]
-            out[fila_arr + 1 : fila_abj, :, :] = (1.0 - pesos_v) * arr + pesos_v * abj
-        self.final_img = np.clip(np.rint(out), 0, 255).astype(self.final_img.dtype)
+    def interpolar(self):
+        # interpolada pero no cambia self.final_img
+        return interpolar_huecos(self.final_img, self.r, self.c, self.d)

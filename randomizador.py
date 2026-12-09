@@ -1,7 +1,8 @@
+import argparse
+import json
 import numpy as np
 from skimage import io
 import os
-
 
 
 def verificar_imagen(path_imagen: str) -> np.array:
@@ -127,17 +128,35 @@ def generar_mosaico(imagen: np.array, tupla_s_p: tuple, seed: int):
     return (zeros, matriz_identificadores, anclaje)
 
 
-if __name__ == "__main__":
-    carpeta_actual = os.path.dirname(__file__)
-    path_imagen = "test.jpg"
-    imagen = verificar_imagen(path_imagen)
-    tupla_s_p = verificar_medidas(imagen, 9, 9, 3)
-    mosaico, matriz_identificadores, anclaje = generar_mosaico(
-        imagen, tupla_s_p, seed=42)
+def main():
+    parser = argparse.ArgumentParser(
+        description="Genera un mosaico desordenado y su ground truth.")
+    parser.add_argument("imagen")
+    parser.add_argument("R", type=int)
+    parser.add_argument("C", type=int)
+    parser.add_argument("d", type=int, help="interleave: 0, 1, 3 o 5")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--salida", default=".", help="carpeta de salida")
+    args = parser.parse_args()
 
-    io.imsave(os.path.join(carpeta_actual, "mosaico.png"), mosaico)
-    np.savez(
-        os.path.join(carpeta_actual, "referencia.npz"),
-        P_GT=matriz_identificadores,
-        anclaje=np.array(anclaje),
-    )
+    imagen = verificar_imagen(args.imagen)
+    tupla_s_p = verificar_medidas(imagen, args.R, args.C, args.d)
+    mosaico, matriz_identificadores, anclaje = generar_mosaico(
+        imagen, tupla_s_p, seed=args.seed)
+
+    os.makedirs(args.salida, exist_ok=True)
+    io.imsave(os.path.join(args.salida, "mosaico.png"),
+              mosaico, check_contrast=False)
+    np.savez(os.path.join(args.salida, "referencia.npz"),
+             P_GT=matriz_identificadores)
+    (r_s, c_s), (r_t, c_t) = anclaje
+    datos = {"rs": r_s, "cs": c_s, "rt": r_t, "ct": c_t,
+             "R": args.R, "C": args.C, "d": args.d, "seed": args.seed}
+    with open(os.path.join(args.salida, "anclaje.json"), "w") as f:
+        json.dump(datos, f)
+    print(
+        f"Mosaico {args.R}x{args.C} con d={args.d}. Anclaje (rs cs rt ct) = {r_s} {c_s} {r_t} {c_t}")
+
+
+if __name__ == "__main__":
+    main()
