@@ -1,0 +1,27 @@
+{
+  "R": 6,
+  "C": 5,
+  "d_real": 1,
+  "d_estimado": 1,
+  "seed": 676767,
+  "modo": "ancla",
+  "anclaje": [
+    [
+      6,
+      5
+    ],
+    [
+      5,
+      4
+    ]
+  ],
+  "A_pos": 1.0,
+  "A_adj": 1.0,
+  "tiempos_s": {
+    "estimar_d": 0.00012094199996681709,
+    "compatibilidad": 0.003656921000128932,
+    "ensamblaje": 0.005319034000194733,
+    "total": 0.009997843000064677,
+    "total_con_overhead": 0.01002517999995689
+  }
+}
